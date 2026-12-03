@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
+  <!-- PENTING: Mencegah blokir hotlink Referer dari server CDN Videy -->
+  <meta name="referrer" content="no-referrer">
   <title>Video Player</title>
   <style>
     * { box-sizing: border-box; }
@@ -59,11 +61,12 @@
       overflow: hidden;
       background: #000;
     }
-    video {
+    video, iframe {
       width: 100%;
       height: 100%;
       max-height: calc(100vh - 95px);
       object-fit: contain;
+      border: none;
       outline: none;
     }
     .footer {
@@ -80,7 +83,6 @@
   </style>
 </head>
 <body>
-  <!-- Bar Atas (Sesuai Gambar 3) -->
   <div class="navbar">
     <a href="https://shopee.co.id" target="_blank" rel="noopener" class="nav-left">
       🛍️ Produk Shopee
@@ -91,12 +93,10 @@
     </div>
   </div>
 
-  <!-- Area Video Player -->
   <div class="player-wrap" id="player-container">
     <p class="msg">Memuat video...</p>
   </div>
 
-  <!-- Footer -->
   <div class="footer">Join Telegram biar update terus</div>
 
   <script>
@@ -104,17 +104,41 @@
     const id = params.get('id');
     const container = document.getElementById('player-container');
 
-    // Validasi sederhana agar id hanya karakter alfanumerik aman
     if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) {
       container.innerHTML = '<p class="msg">ID video tidak valid.</p>';
     } else {
-      const videoUrl = `https://cdn.videy.co/${encodeURIComponent(id)}.mp4`;
-      container.innerHTML = `
-        <video controls autoplay playsinline preload="metadata">
-          <source src="${videoUrl}" type="video/mp4">
-          Browser kamu tidak mendukung pemutar video.
-        </video>
-      `;
+      const safeId = encodeURIComponent(id);
+      const sources = [
+        `https://cdn.videy.co/${safeId}.mp4`,
+        `https://cdn2.videy.co/${safeId}.mp4`
+      ];
+      let attempt = 0;
+
+      function tryPlayMp4() {
+        if (attempt >= sources.length) {
+          // Fallback terakhir: embed player resmi videy.co jika direct mp4 gagal
+          container.innerHTML = `<iframe src="https://videy.co/v?id=${safeId}" allowfullscreen allow="autoplay"></iframe>`;
+          return;
+        }
+
+        const video = document.createElement('video');
+        video.controls = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        video.preload = 'metadata';
+        video.setAttribute('referrerpolicy', 'no-referrer');
+        video.src = sources[attempt];
+
+        video.onerror = () => {
+          attempt++;
+          tryPlayMp4();
+        };
+
+        container.innerHTML = '';
+        container.appendChild(video);
+      }
+
+      tryPlayMp4();
     }
   </script>
 </body>
