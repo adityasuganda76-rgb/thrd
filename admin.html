@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Bulk Link Manager</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 20px;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    h2 { margin: 0 0 16px 0; font-size: 1.25rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    input[type="password"], input[type="text"], input[type="number"], select {
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    input[type="number"] { width: 90px; text-align: center; font-weight: 700; }
+    button {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.9; }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-slate { background: #475569; color: #fff; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .table-wrap {
+      max-height: 460px;
+      overflow-y: auto;
+      border: 1px solid #334155;
+      border-radius: 8px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #334155; }
+    th { background: #0f172a; position: sticky; top: 0; z-index: 2; }
+    tr:hover { background: #263349; }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .b-v1 { background: #1d4ed8; color: #dbeafe; }
+    .b-v2 { background: #6d28d9; color: #ede9fe; }
+    textarea {
+      width: 100%;
+      height: 130px;
+      background: #0f172a;
+      color: #38bdf8;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: monospace;
+      font-size: 0.88rem;
+      margin-top: 10px;
+      resize: vertical;
+    }
+    .hidden { display: none; }
+    .status { font-size: 0.85rem; color: #34d399; margin-left: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Kotak Login PIN -->
+    <div class="card" id="login-box">
+      <h2>🔒 Masuk Dashboard Bulk Link</h2>
+      <div class="row">
+        <input type="password" id="pin-input" placeholder="Masukkan Admin PIN">
+        <button class="btn-blue" onclick="loadVideos()">Buka Data</button>
+      </div>
+      <p id="login-error" style="color:#f87171; font-size:0.85rem; margin-top:10px;"></p>
+    </div>
+
+    <!-- Area Utama Dashboard -->
+    <div id="main-app" class="hidden">
+      <div class="card">
+        <div class="toolbar">
+          <h2>📋 Daftar Video (videos1 & videos2)</h2>
+          <span id="total-info" style="color:#94a3b8; font-size:0.85rem;"></span>
+        </div>
+
+        <!-- Filter & Kotak Random -->
+        <div class="toolbar">
+          <div class="row">
+            <input type="text" id="search-input" placeholder="Cari judul / videy_id..." oninput="renderTable()">
+            <select id="source-filter" onchange="renderTable()">
+              <option value="all">Semua Tabel</option>
+              <option value="videos1">videos1 saja</option>
+              <option value="videos2">videos2 saja</option>
+            </select>
+          </div>
+
+          <!-- Fitur Kotak Angka Random -->
+          <div class="row">
+            <input type="number" id="random-count" value="5" min="1" max="500" title="Jumlah link acak">
+            <button class="btn-amber" onclick="pickRandom()">🎲 Ambil Acak</button>
+            <button class="btn-slate" onclick="clearSelection()">Reset Centang</button>
+          </div>
+        </div>
+
+        <!-- Tabel Data dengan Checkbox -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:40px;"><input type="checkbox" id="check-all" onclick="toggleAll(this)"></th>
+                <th>Judul</th>
+                <th>Videy ID</th>
+                <th>Tabel</th>
+              </tr>
+            </thead>
+            <tbody id="video-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Hasil Link Siap Share -->
+      <div class="card">
+        <div class="row" style="justify-content: space-between;">
+          <div>
+            <strong>Link Terpilih (<span id="selected-count">0</span>):</strong>
+            <span id="copy-status" class="status"></span>
+          </div>
+          <div class="row">
+            <label style="font-size:0.85rem; display:flex; align-items:center; gap:5px; cursor:pointer;">
+              <input type="checkbox" id="include-title" onchange="updateOutput()"> Sertakan Judul
+            </label>
+            <button class="btn-green" onclick="copyLinks()">📋 Salin Semua Link</button>
+          </div>
+        </div>
+        <textarea id="output-links" readonly placeholder="Centang video di atas atau klik 'Ambil Acak' untuk memunculkan link..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allVideos = [];
+    let selectedIds = new Set();
+    const baseUrl = window.location.origin;
+
+    // Cek jika PIN sudah tersimpan di sesi browser
+    const savedPin = sessionStorage.getItem('admin_pin');
+    if (savedPin) {
+      document.getElementById('pin-input').value = savedPin;
+      loadVideos();
+    }
+
+    async function loadVideos() {
+      const pin = document.getElementById('pin-input').value.trim();
+      const errEl = document.getElementById('login-error');
+      errEl.textContent = 'Memuat data...';
+
+      try {
+        const res = await fetch('/api/videos', {
+          headers: { 'X-Admin-Pin': pin }
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          errEl.textContent = data.error || 'Gagal memuat data';
+          return;
+        }
+
+        sessionStorage.setItem('admin_pin', pin);
+        allVideos = data.videos || [];
+        document.getElementById('login-box').classList.add('hidden');
+        document.getElementById('main-app').classList.remove('hidden');
+        document.getElementById('total-info').textContent = `Total: ${allVideos.length} video`;
+        renderTable();
+      } catch (e) {
+        errEl.textContent = 'Terjadi kesalahan jaringan.';
+      }
+    }
+
+    function getFilteredVideos() {
+      const q = document.getElementById('search-input').value.toLowerCase();
+      const src = document.getElementById('source-filter').value;
+      return allVideos.filter(v => {
+        if (!v.videy_id) return false;
+        const matchSource = src === 'all' || v.source === src;
+        const matchQuery = (v.title || '').toLowerCase().includes(q) || v.videy_id.toLowerCase().includes(q);
+        return matchSource && matchQuery;
+      });
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('video-tbody');
+      const filtered = getFilteredVideos();
+      tbody.innerHTML = filtered.map(v => {
+        const checked = selectedIds.has(v.videy_id) ? 'checked' : '';
+        const badgeClass = v.source === 'videos1' ? 'b-v1' : 'b-v2';
+        return `
+          <tr>
+            <td><input type="checkbox" ${checked} onchange="toggleItem('${v.videy_id}', this.checked)"></td>
+            <td>${escapeHtml(v.title || '-')}</td>
+            <td><code>${escapeHtml(v.videy_id)}</code></td>
+            <td><span class="badge ${badgeClass}">${v.source}</span></td>
+          </tr>
+        `;
+      }).join('');
+      updateOutput();
+    }
+
+    function toggleItem(videyId, isChecked) {
+      if (isChecked) selectedIds.add(videyId);
+      else selectedIds.delete(videyId);
+      updateOutput();
+    }
+
+    function toggleAll(masterCheckbox) {
+      const filtered = getFilteredVideos();
+      filtered.forEach(v => {
+        if (masterCheckbox.checked) selectedIds.add(v.videy_id);
+        else selectedIds.delete(v.videy_id);
+      });
+      renderTable();
+    }
+
+    // Fungsi Pilih Angka Random
+    function pickRandom() {
+      const count = parseInt(document.getElementById('random-count').value, 10) || 5;
+      const pool = getFilteredVideos();
+      if (pool.length === 0) return;
+
+      // Acak array menggunakan Fisher-Yates shuffle
+      const shuffled = [...pool];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+
+      selectedIds.clear();
+      shuffled.slice(0, Math.min(count, shuffled.length)).forEach(v => {
+        selectedIds.add(v.videy_id);
+      });
+
+      renderTable();
+    }
+
+    function clearSelection() {
+      selectedIds.clear();
+      document.getElementById('check-all').checked = false;
+      renderTable();
+    }
+
+    function updateOutput() {
+      const withTitle = document.getElementById('include-title').checked;
+      const videoMap = new Map(allVideos.map(v => [v.videy_id, v.title]));
+      const lines = [];
+
+      selectedIds.forEach(id => {
+        const link = `${baseUrl}/${id}`;
+        if (withTitle && videoMap.get(id)) {
+          lines.push(`${videoMap.get(id)}\n${link}`);
+        } else {
+          lines.push(link);
+        }
+      });
+
+      document.getElementById('selected-count').textContent = selectedIds.size;
+      document.getElementById('output-links').value = lines.join(withTitle ? '\n\n' : '\n');
+    }
+
+    async function copyLinks() {
+      const text = document.getElementById('output-links').value;
+      if (!text) return;
+      await navigator.clipboard.writeText(text);
+      const status = document.getElementById('copy-status');
+      status.textContent = '✓ Tersalin ke clipboard!';
+      setTimeout(() => status.textContent = '', 2500);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+  </script>
+</body>
+</html>
