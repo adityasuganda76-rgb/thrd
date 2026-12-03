@@ -7,7 +7,6 @@ export async function onRequestGet(context) {
     return context.next();
   }
 
-  // Ambil kredensial Supabase dari Environment Variables Cloudflare
   const SUPABASE_URL = env.SUPABASE_URL;
   const SUPABASE_KEY = env.SUPABASE_ANON_KEY;
 
@@ -15,28 +14,26 @@ export async function onRequestGet(context) {
     return new Response("Konfigurasi Supabase belum diisi di Cloudflare.", { status: 500 });
   }
 
-  // Cek apakah videy_id ada di tabel videos1 Supabase
-  const apiUrl = `${SUPABASE_URL}/rest/v1/videos1?videy_id=eq.${encodeURIComponent(id)}&select=videy_id,title&limit=1`;
+  const headers = {
+    "apikey": SUPABASE_KEY,
+    "Authorization": `Bearer ${SUPABASE_KEY}`
+  };
 
-  const response = await fetch(apiUrl, {
-    headers: {
-      "apikey": SUPABASE_KEY,
-      "Authorization": `Bearer ${SUPABASE_KEY}`
-    }
-  });
+  // Cek bersamaan di tabel videos1 dan videos2
+  const [res1, res2] = await Promise.all([
+    fetch(`${SUPABASE_URL}/rest/v1/videos1?videy_id=eq.${encodeURIComponent(id)}&select=videy_id&limit=1`, { headers }),
+    fetch(`${SUPABASE_URL}/rest/v1/videos2?videy_id=eq.${encodeURIComponent(id)}&select=videy_id&limit=1`, { headers })
+  ]);
 
-  if (!response.ok) {
-    return new Response("Gagal terhubung ke database.", { status: 500 });
-  }
+  const data1 = res1.ok ? await res1.json() : [];
+  const data2 = res2.ok ? await res2.json() : [];
 
-  const data = await response.json();
-
-  // Jika ID tidak ditemukan di Supabase, tampilkan 404
-  if (!data || data.length === 0) {
+  // Jika tidak ada di kedua tabel, tampilkan 404
+  if (data1.length === 0 && data2.length === 0) {
     return new Response("404 - Video tidak ditemukan", { status: 404 });
   }
 
-  // Jika ditemukan, tampilkan Halaman Jembatan (Tombol Biru)
+  // Jika ada di salah satu tabel, render Halaman Jembatan (Tombol Biru)
   const html = `
   <!DOCTYPE html>
   <html lang="id">
