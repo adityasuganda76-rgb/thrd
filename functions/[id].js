@@ -2,8 +2,8 @@ export async function onRequestGet(context) {
   const { params, env } = context;
   const id = params.id;
 
-  // Abaikan jika mengakses file statis (.html, .css, .js) atau folder /v
-  if (id === 'v' || id.includes('.')) {
+  // Abaikan jika mengakses file statis (.html, .css, .js) atau halaman v, admin, add
+  if (id === 'v' || id === 'admin' || id === 'add' || id.includes('.')) {
     return context.next();
   }
 
