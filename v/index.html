@@ -2,85 +2,130 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="robots" content="noindex, nofollow">
-  <!-- PENTING: Mencegah blokir hotlink Referer dari server CDN Videy -->
   <meta name="referrer" content="no-referrer">
   <title>Video Player</title>
   <style>
     * { box-sizing: border-box; }
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
       background-color: #000000;
       color: #ffffff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       display: flex;
       flex-direction: column;
-      height: 100vh;
       overflow: hidden;
     }
     .navbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 20px;
+      gap: 8px;
+      padding: 10px 14px;
       background-color: #050505;
       border-bottom: 1px solid #1a1a1a;
+      flex-shrink: 0;
       z-index: 10;
     }
     .nav-left {
       color: #f97316;
       font-weight: 700;
       text-decoration: none;
-      font-size: 0.95rem;
-      display: flex;
+      font-size: clamp(0.82rem, 3.5vw, 0.95rem);
+      display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      white-space: nowrap;
     }
     .nav-right {
       display: flex;
-      gap: 8px;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
     .badge {
-      padding: 7px 14px;
+      padding: 6px 10px;
       border-radius: 6px;
-      font-size: 0.78rem;
+      font-size: clamp(0.7rem, 2.8vw, 0.78rem);
       font-weight: 700;
       text-decoration: none;
       color: #ffffff;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
     }
     .bg-blue { background-color: #1d4ed8; }
     .bg-cyan { background-color: #0284c7; }
     .player-wrap {
       flex: 1;
+      min-height: 0;
       display: flex;
       justify-content: center;
       align-items: center;
       width: 100%;
       overflow: hidden;
-      background: #000;
+      background: #000000;
+      padding: 6px;
     }
     video, iframe {
       width: 100%;
       height: 100%;
-      max-height: calc(100vh - 95px);
+      max-width: 100%;
+      max-height: 100%;
       object-fit: contain;
       border: none;
       outline: none;
     }
+    .action-bar {
+      display: flex;
+      justify-content: center;
+      padding: 8px 14px 4px;
+      background-color: #050505;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 11px 20px;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-download:active {
+      transform: scale(0.98);
+      opacity: 0.9;
+    }
     .footer {
       text-align: center;
-      padding: 10px;
-      font-size: 0.78rem;
+      padding: 6px 10px 10px;
+      font-size: 0.75rem;
       color: #94a3b8;
       background-color: #050505;
+      flex-shrink: 0;
     }
     .msg {
       color: #94a3b8;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
+      text-align: center;
+      padding: 0 16px;
     }
   </style>
+
+  <!-- Popunder -->
+  <script data-cfasync="false" src="https://abscloud.org/1/0ebbdf6638e6f17115f30f3c11bf5af7"></script>
 </head>
 <body>
   <div class="navbar">
@@ -89,12 +134,19 @@
     </a>
     <div class="nav-right">
       <a href="https://streamku.fun/" target="_blank" rel="noopener" class="badge bg-blue">📁 KOLEKSI ASUPAN</a>
-      <a href="https://whatsapp.com/channel/0029VbE8vbn4yltOVd4JBh06" target="_blank" rel="noopener" class="badge bg-cyan">✈️ WA</a>
+      <a href="https://t.me/" target="_blank" rel="noopener" class="badge bg-cyan">✈️ Telegram</a>
     </div>
   </div>
 
   <div class="player-wrap" id="player-container">
     <p class="msg">Memuat video...</p>
+  </div>
+
+  <!-- Tombol Download -> Directlink -->
+  <div class="action-bar">
+    <a href="https://araplhn.org/4/c19302c984c972671b250f664c81fe28" target="_blank" rel="noopener" class="btn-download">
+      ⬇️ Download Video (HD)
+    </a>
   </div>
 
   <div class="footer">Join Telegram biar update terus</div>
@@ -116,7 +168,6 @@
 
       function tryPlayMp4() {
         if (attempt >= sources.length) {
-          // Fallback terakhir: embed player resmi videy.co jika direct mp4 gagal
           container.innerHTML = `<iframe src="https://videy.co/v?id=${safeId}" allowfullscreen allow="autoplay"></iframe>`;
           return;
         }
@@ -141,5 +192,25 @@
       tryPlayMp4();
     }
   </script>
+
+  <!-- Social Bar -->
+  <script data-cfasync="false" src="https://bauval.org/14/8dcd4958af9d7ea73a366a299f630cdd"></script>
+
+  <!-- Histats.com START (async) -->
+  <script type="text/javascript">
+    var _Hasync = _Hasync || [];
+    _Hasync.push(['Histats.start', '1,5013673,4,0,0,0,00010000']);
+    _Hasync.push(['Histats.fasi', '1']);
+    _Hasync.push(['Histats.track_hits', '']);
+    (function() {
+      var hs = document.createElement('script');
+      hs.type = 'text/javascript';
+      hs.async = true;
+      hs.src = ('//s10.histats.com/js15_as.js');
+      (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(hs);
+    })();
+  </script>
+  <noscript><a href="/" target="_blank"><img src="//sstatic1.histats.com/0.gif?5013673&101" alt="web statistics" border="0"></a></noscript>
+  <!-- Histats.com END -->
 </body>
 </html>
