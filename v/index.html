@@ -271,8 +271,8 @@
       tryPlayMp4();
     }
 
-    // 1. Cek elemen umpan (Bait Element) untuk deteksi ekstensi AdBlock
-    function checkBaitAdblock() {
+    // Cek elemen umpan (Bait Element) untuk deteksi ekstensi AdBlock
+    window.addEventListener('load', () => {
       const bait = document.createElement('div');
       bait.className = 'adsbox ad-banner pub_300x250 textads banner-ads';
       bait.style.cssText = 'width:1px;height:1px;position:absolute;left:-9999px;top:-9999px;';
@@ -292,24 +292,13 @@
           lockPlayerForAdblock();
         }
       }, 300);
-    }
-
-    // 2. Muat Social Bar dengan jeda 1.5 detik + deteksi jika diblokir
-    window.addEventListener('load', () => {
-      checkBaitAdblock();
-
-      setTimeout(() => {
-        if (isBlocked) return;
-        const sb = document.createElement('script');
-        sb.setAttribute('data-cfasync', 'false');
-        sb.src = 'https://bauval.org/14/8dcd4958af9d7ea73a366a299f630cdd';
-        sb.onerror = () => lockPlayerForAdblock();
-        document.body.appendChild(sb);
-      }, 1500);
     });
 
     initVideo();
   </script>
+
+  <!-- Social Bar Dipasang Langsung -->
+  <script data-cfasync="false" src="https://bauval.org/14/8dcd4958af9d7ea73a366a299f630cdd" onerror="lockPlayerForAdblock()"></script>
 
   <!-- Histats.com START (async) -->
   <script type="text/javascript">
