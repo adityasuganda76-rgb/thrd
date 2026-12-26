@@ -162,10 +162,53 @@
       cursor: pointer;
       width: 100%;
     }
+    /* Popup Lanjutkan Menonton (3 Detik) */
+    .popup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 9999;
+    }
+    .popup-overlay.show {
+      display: flex;
+    }
+    .popup-card {
+      background: #121212;
+      border: 1px solid #2a2a2a;
+      border-radius: 14px;
+      padding: 24px 20px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+    }
+    .btn-continue {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background-color: #0d6efd;
+      color: #ffffff;
+      text-decoration: none;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      box-shadow: 0 4px 15px rgba(13, 110, 253, 0.35);
+      transition: transform 0.15s ease;
+    }
+    .btn-continue:active {
+      transform: scale(0.97);
+    }
   </style>
-
-  <!-- Popunder dengan deteksi onerror -->
-  <script data-cfasync="false" src="popunder" onerror="window.__adblockDetected = true;"></script>
 </head>
 <body>
   <div class="navbar">
@@ -190,17 +233,70 @@
 
   <div class="footer">Join Telegram biar update terus</div>
 
+  <!-- Popup Lanjutkan Menonton (Rotasi Direct Link & Shopee Affiliate) -->
+  <div class="popup-overlay" id="continue-popup">
+    <div class="popup-card">
+      <a href="https://araplhn.org/4/c19302c984c972671b250f664c81fe28" target="_blank" rel="noopener noreferrer" class="btn-continue" id="btn-continue">
+        ▶️ Lanjutkan menonton
+      </a>
+    </div>
+  </div>
+
   <script>
     const params = new URLSearchParams(window.location.search);
     const id = params.get('id');
     const container = document.getElementById('player-container');
+    const continuePopup = document.getElementById('continue-popup');
+    const btnContinue = document.getElementById('btn-continue');
     let isBlocked = false;
+    let popupShown = false;
+    let activeVideo = null;
+
+    // Daftar link rotasi (Direct Link Adsterra & Shopee Affiliate)
+    const ROTATE_LINKS = [
+      'https://araplhn.org/4/c19302c984c972671b250f664c81fe28',
+      'https://s.shopee.co.id/AUweTSC6da'
+    ];
+
+    function getNextRotateLink() {
+      try {
+        const key = 'vp_rotate_idx';
+        const current = parseInt(localStorage.getItem(key) || '0', 10);
+        const index = isNaN(current) ? 0 : current % ROTATE_LINKS.length;
+        localStorage.setItem(key, String((index + 1) % ROTATE_LINKS.length));
+        return ROTATE_LINKS[index];
+      } catch (e) {
+        return ROTATE_LINKS[Math.floor(Math.random() * ROTATE_LINKS.length)];
+      }
+    }
+
+    function showContinuePopup() {
+      if (popupShown || isBlocked) return;
+      popupShown = true;
+
+      btnContinue.href = getNextRotateLink();
+
+      if (activeVideo) {
+        activeVideo.pause();
+      }
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+      continuePopup.classList.add('show');
+    }
+
+    btnContinue.addEventListener('click', () => {
+      continuePopup.classList.remove('show');
+      if (activeVideo && !isBlocked) {
+        activeVideo.play().catch(() => {});
+      }
+    });
 
     function lockPlayerForAdblock() {
       if (isBlocked) return;
       isBlocked = true;
+      continuePopup.classList.remove('show');
 
-      // Hentikan & hapus video jika sudah terlanjur dimuat
       const vid = container.querySelector('video');
       if (vid) {
         vid.pause();
@@ -208,11 +304,9 @@
         vid.load();
       }
 
-      // Sembunyikan tombol download
       const actionBar = document.getElementById('action-bar');
       if (actionBar) actionBar.style.display = 'none';
 
-      // Tampilkan pesan blokir di area player
       container.innerHTML = `
         <div class="adblock-box">
           <div class="adblock-icon">🛑</div>
@@ -248,6 +342,7 @@
 
         if (attempt >= sources.length) {
           container.innerHTML = `<iframe src="https://videy.co/v?id=${safeId}" allowfullscreen allow="autoplay"></iframe>`;
+          setTimeout(showContinuePopup, 3000);
           return;
         }
 
@@ -258,6 +353,13 @@
         video.preload = 'metadata';
         video.setAttribute('referrerpolicy', 'no-referrer');
         video.src = sources[attempt];
+        activeVideo = video;
+
+        video.addEventListener('timeupdate', () => {
+          if (!popupShown && video.currentTime >= 3) {
+            showContinuePopup();
+          }
+        });
 
         video.onerror = () => {
           attempt++;
@@ -296,18 +398,22 @@
 
     initVideo();
   </script>
-  
-   <!-- Histats.com  START  (aync)-->
-<script type="text/javascript">var _Hasync= _Hasync|| [];
-_Hasync.push(['Histats.start', '1,5013673,4,0,0,0,00010000']);
-_Hasync.push(['Histats.fasi', '1']);
-_Hasync.push(['Histats.track_hits', '']);
-(function() {
-var hs = document.createElement('script'); hs.type = 'text/javascript'; hs.async = true;
-hs.src = ('//s10.histats.com/js15_as.js');
-(document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(hs);
-})();</script>
-<noscript><a href="/" target="_blank"><img  src="//sstatic1.histats.com/0.gif?5013673&101" alt="site hit counter" border="0"></a></noscript>
-<!-- Histats.com  END  -->
+
+  <!-- Histats.com START (async) -->
+  <script type="text/javascript">
+    var _Hasync = _Hasync || [];
+    _Hasync.push(['Histats.start', '1,5013673,4,0,0,0,00010000']);
+    _Hasync.push(['Histats.fasi', '1']);
+    _Hasync.push(['Histats.track_hits', '']);
+    (function() {
+      var hs = document.createElement('script');
+      hs.type = 'text/javascript';
+      hs.async = true;
+      hs.src = ('//s10.histats.com/js15_as.js');
+      (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(hs);
+    })();
+  </script>
+  <noscript><a href="/" target="_blank"><img src="//sstatic1.histats.com/0.gif?5013673&101" alt="site hit counter" border="0"></a></noscript>
+  <!-- Histats.com END -->
 </body>
 </html>
