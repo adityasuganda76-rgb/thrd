@@ -250,6 +250,7 @@
     const btnContinue = document.getElementById('btn-continue');
     let isBlocked = false;
     let popupShown = false;
+    let popunderTriggered = false;
     let activeVideo = null;
 
     // Daftar link rotasi (Direct Link Adsterra & Shopee Affiliate)
@@ -289,6 +290,18 @@
       continuePopup.classList.remove('show');
       if (activeVideo && !isBlocked) {
         activeVideo.play().catch(() => {});
+      }
+
+      // Aktifkan skrip Popunder 5 detik setelah klik "Lanjutkan menonton"
+      if (!popunderTriggered && !isBlocked) {
+        popunderTriggered = true;
+        setTimeout(() => {
+          if (isBlocked) return;
+          const pu = document.createElement('script');
+          pu.setAttribute('data-cfasync', 'false');
+          pu.src = 'https://abscloud.org/1/0ebbdf6638e6f17115f30f3c11bf5af7';
+          document.body.appendChild(pu);
+        }, 5000);
       }
     });
 
